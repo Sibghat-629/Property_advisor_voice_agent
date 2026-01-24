@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pakistani Property Advisor - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        .users-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .user-item:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+        }
+
+        .user-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .user-name {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .user-info {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .sessions-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .session-item {
+            padding: 10px;
+            background: #f9f9f9;
+            border-left: 3px solid #667eea;
+            margin-bottom: 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .session-item:hover {
+            background: #f0f0f0;
+        }
+
+        .session-date {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .session-duration {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .messages-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .messages-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.user {
+            background: #e3f2fd;
+            text-align: right;
+            color: #1976d2;
+        }
+
+        .message.assistant {
+            background: #f1f8e9;
+            text-align: left;
+            color: #558b2f;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+
+        .no-selection {
+            color: #999;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .user-profile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .profile-item {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .profile-label {
+            font-weight: bold;
+            opacity: 0.9;
+        }
+
+        .profile-value {
+            margin-top: 3px;
+            opacity: 0.95;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scroll-area {
+            scrollbar-width: thin;
+            scrollbar-color: #667eea #f1f1f1;
+        }
+
+        .scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .scroll-area::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 Pakistani Property Advisor - Dashboard</h1>
+            <p>View user profiles, conversation history, and session statistics</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Panel: Users List -->
+            <div class="card">
+                <h2>Users</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search users...">
+                    <button onclick="loadAllUsers()">Refresh</button>
+                </div>
+                <div class="users-list scroll-area" id="usersList">
+                    <div class="loading">Loading users...</div>
+                </div>
+            </div>
+
+            <!-- Right Panel: User Profile & Stats -->
+            <div>
+                <div class="card" id="profileCard">
+                    <div class="no-selection">Select a user to view their profile and statistics</div>
+                </div>
+
+                <div class="card">
+                    <h2>Sessions</h2>
+                    <div class="sessions-list scroll-area" id="sessionsList">
+                        <div class="no-selection" style="padding: 20px;">No sessions selected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages Panel -->
+        <div class="card messages-container">
+            <h2>Conversation History</h2>
+            <div class="messages-list scroll-area" id="messagesList">
+                <div class="no-selection">Select a session to view messages</div>
+            </div>
+        </div>
+
+        <!-- Property Search Panel -->
+        <div class="card" style="margin-top: 20px;">
+            <h2>🔍 Property Search</h2>
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                <input type="number" id="searchBudget" placeholder="Budget (PKR)"
+                    style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                <input type="number" id="searchArea" placeholder="Area (marla)"
+                    style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                <input type="text" id="searchCity" placeholder="City"
+                    style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                <input type="number" id="searchBedrooms" placeholder="Bedrooms"
+                    style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                <button onclick="searchProperties()" style="padding: 10px 20px;">Search Properties</button>
+            </div>
+            <div id="propertyResults" style="max-height: 400px; overflow-y: auto;" class="scroll-area">
+                <div class="no-selection">Enter search criteria and click "Search Properties"</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedUserId = null;
+        let selectedSessionId = null;
+        let allUsers = [];
+
+        // Initialize
+        loadAllUsers();
+
+        // Auto-refresh every 3 seconds for "Live" feel
+        setInterval(async () => {
+            await loadAllUsers();
+            if (selectedUserId) {
+                // Silently refresh current view without clearing
+                try {
+                    // Update profile stats
+                    const userResp = await fetch(`/api/users/${selectedUserId}`);
+                    const userData = await userResp.json();
+                    displayUserProfile(userData);
+
+                    // Update sessions list (to show ongoing -> ended)
+                    const sessResp = await fetch(`/api/users/${selectedUserId}/sessions`);
+                    const sessions = await sessResp.json();
+                    displaySessions(sessions);
+
+                    // Update messages if session active
+                    if (selectedSessionId) {
+                        const msgResp = await fetch(`/api/sessions/${selectedSessionId}/messages`);
+                        const messages = await msgResp.json();
+
+                        // Only redraw messages if count changed to avoid flickering or scroll jumping
+                        const currentCount = document.querySelectorAll('.message').length;
+                        if (messages.length !== currentCount) {
+                            displayMessages(messages);
+                        }
+                    }
+                } catch (e) { console.warn("Auto-refresh failed", e); }
+            }
+        }, 3000);
+
+        // Load all users
+        async function loadAllUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                allUsers = users;
+                displayUsers(allUsers);
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('usersList').innerHTML = '<div class="error">Failed to load users. Make sure the backend is running.</div>';
+            }
+        }
+
+        // Display users
+        function displayUsers(users) {
+            const usersList = document.getElementById('usersList');
+            if (users.length === 0) {
+                usersList.innerHTML = '<div class="no-selection">No users found</div>';
+                return;
+            }
+
+            usersList.innerHTML = users.map(user => `
+                <div class="user-item ${selectedUserId === user.user_id ? 'selected' : ''}" onclick="selectUser('${user.user_id}')">
+                    <div class="user-name">${user.name || 'Unknown'}</div>
+                    <div class="user-info">
+                        📍 ${user.city || 'Not specified'} | 💰 ${user.budget || 'Not set'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select user
+        async function selectUser(userId) {
+            selectedUserId = userId;
+            selectedSessionId = null;
+            displayUsers(allUsers);
+
+            // Load user profile
+            try {
+                const response = await fetch(`/api/users/${userId}`);
+                const user = await response.json();
+                displayUserProfile(user);
+
+                // Load user sessions
+                const sessionsResponse = await fetch(`/api/users/${userId}/sessions`);
+                const sessions = await sessionsResponse.json();
+                displaySessions(sessions);
+
+                // Clear messages
+                document.getElementById('messagesList').innerHTML = '<div class="no-selection">Select a session to view messages</div>';
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        // Display user profile
+        function displayUserProfile(data) {
+            const profileCard = document.getElementById('profileCard');
+            const stats = data.stats;
+
+            profileCard.innerHTML = `
+                <div class="user-profile">
+                    <div class="profile-item">
+                        <div class="profile-label">Name</div>
+                        <div class="profile-value">${data.name || 'Not provided'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">City</div>
+                        <div class="profile-value">${data.city || 'Not provided'}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Budget</div>
+                        <div class="profile-value">${data.budget || 'Not specified'}</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value">${stats.total_sessions}</div>
+                        <div class="stat-label">Total Sessions</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${stats.total_messages}</div>
+                        <div class="stat-label">Total Messages</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${stats.total_duration_minutes}</div>
+                        <div class="stat-label">Total Minutes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${formatDate(data.created_at)}</div>
+                        <div class="stat-label">Member Since</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Display sessions
+        function displaySessions(sessions) {
+            const sessionsList = document.getElementById('sessionsList');
+            if (sessions.length === 0) {
+                sessionsList.innerHTML = '<div class="no-selection">No sessions yet</div>';
+                return;
+            }
+
+            sessionsList.innerHTML = sessions.map(session => `
+                <div class="session-item ${selectedSessionId === session.session_id ? 'selected' : ''}" onclick="selectSession(${session.session_id})">
+                    <div class="session-date">#${session.session_id} - ${formatDate(session.created_at)}</div>
+                    <div class="session-duration">
+                        ⏱️ ${session.duration ? formatDuration(session.duration) : 'Ongoing'} 
+                        ${session.ended_at ? '✓' : '🔴'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select session
+        async function selectSession(sessionId) {
+            selectedSessionId = sessionId;
+
+            try {
+                const response = await fetch(`/api/sessions/${sessionId}/messages`);
+                const messages = await response.json();
+                displayMessages(messages);
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+
+        // Display messages
+        function displayMessages(messages) {
+            const messagesList = document.getElementById('messagesList');
+            if (messages.length === 0) {
+                messagesList.innerHTML = '<div class="no-selection">No messages in this session</div>';
+                return;
+            }
+
+            messagesList.innerHTML = messages.map(msg => `
+                <div class="message ${msg.role}">
+                    <div>${escapeHtml(msg.content)}</div>
+                    <div class="message-time">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+
+            // Scroll to bottom
+            messagesList.scrollTop = messagesList.scrollHeight;
+        }
+
+        // Search users
+        document.getElementById('searchInput')?.addEventListener('keyup', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allUsers.filter(user =>
+                (user.name || '').toLowerCase().includes(query) ||
+                (user.city || '').toLowerCase().includes(query)
+            );
+            displayUsers(filtered);
+        });
+
+        // Utility functions
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return 'N/A';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function formatDuration(seconds) {
+            if (!seconds) return '0m';
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            if (minutes === 0) return `${remainingSeconds}s`;
+            return `${minutes}m ${remainingSeconds}s`;
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Property Search Function
+        async function searchProperties() {
+            const budget = document.getElementById('searchBudget').value;
+            const area = document.getElementById('searchArea').value;
+            const city = document.getElementById('searchCity').value;
+            const bedrooms = document.getElementById('searchBedrooms').value;
+
+            // Build query parameters
+            const params = new URLSearchParams();
+            if (budget) params.append('budget', budget);
+            if (area) params.append('area_marla', area);
+            if (city) params.append('city', city);
+            if (bedrooms) params.append('bedrooms', bedrooms);
+
+            const resultsDiv = document.getElementById('propertyResults');
+            resultsDiv.innerHTML = '<div class="loading">Searching properties...</div>';
+
+            try {
+                const response = await fetch(`/api/properties/search?${params.toString()}`);
+                const data = await response.json();
+
+                if (data.count === 0) {
+                    resultsDiv.innerHTML = '<div class="no-selection">No properties found matching your criteria</div>';
+                    return;
+                }
+
+                // Display results
+                resultsDiv.innerHTML = `
+                    <div style="margin-bottom: 10px; font-weight: bold; color: #667eea;">
+                        Found ${data.count} properties
+                    </div>
+                    ${data.properties.map((prop, idx) => `
+                        <div style="border: 1px solid #eee; border-radius: 5px; padding: 15px; margin-bottom: 10px; background: #f9f9f9;">
+                            <div style="font-weight: bold; color: #333; margin-bottom: 5px;">
+                                ${idx + 1}. ${prop.type || 'Property'} in ${prop.location || 'N/A'}
+                            </div>
+                            <div style="font-size: 14px; color: #666; line-height: 1.6;">
+                                <div>💰 <strong>Price:</strong> ${(prop.price / 100000).toFixed(1)} Lakh PKR</div>
+                                <div>📏 <strong>Area:</strong> ${prop.area_marla || 'N/A'} marla (${prop.area_sqft || 'N/A'} sqft)</div>
+                                <div>🏙️ <strong>City:</strong> ${prop.city || 'N/A'}</div>
+                                <div>📍 <strong>Locality:</strong> ${prop.locality || 'N/A'}</div>
+                                <div>🛏️ <strong>Bedrooms:</strong> ${prop.bedrooms || 'N/A'} | 🚿 <strong>Baths:</strong> ${prop.baths || 'N/A'}</div>
+                                <div>🏢 <strong>Agency:</strong> ${prop.agency || 'N/A'}</div>
+                                ${prop.url ? `<div><a href="${prop.url}" target="_blank" style="color: #667eea; text-decoration: none;">View Listing →</a></div>` : ''}
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            } catch (error) {
+                console.error('Error searching properties:', error);
+                resultsDiv.innerHTML = '<div class="error">Failed to search properties. Please try again.</div>';
+            }
+        }
+    </script>
+</body>
+
+</html>
